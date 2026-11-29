@@ -590,10 +590,10 @@
       it never touches.
     </p>
     <ul class="doc-meta">
-      <li><b>Effective</b><span>27 November 2026</span></li>
+      <li><b>Effective</b><span>29 November 2026</span></li>
       <li><b>Version</b><span>1.7.0</span></li>
       <li><b>Package</b><span>com.lumaos.pro.launcher</span></li>
-      <li><b>Replaces</b><span>Policy dated 14 November 2026</span></li>
+      <li><b>Replaces</b><span>Policy dated 27 November 2026</span></li>
     </ul>
   </header>
 
@@ -619,9 +619,9 @@
         <div class="note" role="note">
           <span class="note-title">Read this if you use optional system grants</span>
           <p>
-            If you enable LumaOS Vault, Focus Protection's accessibility service,
-            notification access, Quick Controls system-settings access, or the
-            Calendar, Screen Time or Weather widgets, sections
+            If you enable LumaOS Vault, notification access, Quick Controls
+            system-settings access, or the Calendar, Screen Time or Weather
+            widgets, sections
             <a href="#vault">6</a>, <a href="#focus">7</a>,
             <a href="#notifications">8</a>, <a href="#music">9</a> and
             <a href="#network">15</a> describe capabilities that go beyond an
@@ -641,7 +641,7 @@
         <li><a href="#personalization">Personalisation &amp; layout</a></li>
         <li><a href="#diagnostics">Local diagnostics &amp; usage history</a></li>
         <li><a href="#vault">LumaOS Vault &amp; Hidden Apps</a></li>
-        <li><a href="#focus">Focus Protection &amp; accessibility</a></li>
+        <li><a href="#focus">Focus Protection</a></li>
         <li><a href="#notifications">Notification access &amp; Quick Controls</a></li>
         <li><a href="#music">Widgets &amp; media sessions</a></li>
         <li><a href="#voice">Voice commands &amp; speech providers</a></li>
@@ -793,12 +793,6 @@
                 <td>Memory only (capped at 60 notifications; cleared when dismissed or revoked). Never written to disk, never uploaded (<a href="#notifications">section 8</a>).</td>
               </tr>
               <tr>
-                <th scope="row">Foreground app (Focus Protection)</th>
-                <td>Only during an active focus session, and only if you both accept the in-app disclosure and enable the accessibility service: the package name of the app that just came to the foreground</td>
-                <td>Send you back to Home and show the Focus pause screen when a self-restricted app opens</td>
-                <td>Used inside the decision and dropped immediately. Not persisted, not logged by package name, not transmitted (<a href="#focus">section 7</a>).</td>
-              </tr>
-              <tr>
                 <th scope="row">Voice</th>
                 <td>Recognised text for one command, after you invoke it</td>
                 <td>Open an app or switch profile on request</td>
@@ -834,7 +828,7 @@
           <li><strong>Your photo library or broad external storage</strong> — <code>READ_EXTERNAL_STORAGE</code>, <code>READ_MEDIA_IMAGES</code>, <code>READ_MEDIA_VIDEO</code>, <code>READ_MEDIA_AUDIO</code> and <code>MANAGE_EXTERNAL_STORAGE</code> are not declared. LumaOS Pro sees a photo or document only when you pick it in Android's own document picker, or when you tap the Vault camera or scanner.</li>
           <li><strong>Advertising ID, Android ID, device serial, hardware identifiers</strong> — <code>com.google.android.gms.permission.AD_ID</code> and <code>READ_PHONE_STATE</code> are not declared, and IMEI, IMSI, SIM serial, MAC address, Wi-Fi SSID/BSSID and <code>Settings.Secure.ANDROID_ID</code> are never read. Apart from random <code>UUID</code> values generated locally for folders, profiles and Vault items, the only system identifier LumaOS Pro uses internally is Android's user-profile serial so a work-profile app can be told apart from the same app in your personal profile.</li>
           <li><strong>Background clipboard contents</strong> — LumaOS Pro never reads the clipboard, and writes to it only when you tap <em>Copy</em> on a note inside LumaOS Vault.</li>
-          <li><strong>Keystrokes, screen text, passwords</strong> — no API that could read them is used; the accessibility service used by Focus Protection has window-content retrieval disabled (<a href="#focus">section 7</a>).</li>
+          <li><strong>Keystrokes, screen text, passwords</strong> — no API that could read them is used; LumaOS Pro runs no accessibility service and never reads window content, and Focus Protection does not monitor which app is in the foreground (<a href="#focus">section 7</a>).</li>
           <li><strong>Remote crash reports and telemetry</strong> — there is no reporting server or analytics service to send them to. Diagnostics stay on your device.</li>
         </ul>
         <p><a class="back" href="#contents">↑ Back to contents</a></p>
@@ -891,8 +885,8 @@
         <h3>Complete manifest permissions and special-access inventory</h3>
         <p>
           The merged release manifest of LumaOS Pro v1.7.0 declares 20 app
-          permissions, one internal AndroidX signature permission, and two
-          system-bound optional service grants. Every one of them is accounted for
+          permissions, one internal AndroidX signature permission, and one
+          system-bound optional service grant. Every one of them is accounted for
           below:
         </p>
         <div class="table-wrap">
@@ -945,11 +939,6 @@
                 <th scope="row"><code>ACCESS_NOTIFICATION_POLICY</code></th>
                 <td>Android Special App Access — Do Not Disturb (opt-in)</td>
                 <td>Lets Context schedules, the Quick Controls Focus tile and the ringer-mode toggle change Do Not Disturb state when requested.</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>BIND_ACCESSIBILITY_SERVICE</code></th>
-                <td>Android Accessibility Settings + in-app consent (opt-in)</td>
-                <td>System signature permission protecting <code>FocusAccessibilityService</code> for Focus Protection Layer&nbsp;2 foreground-package checks (<a href="#focus">section 7</a>).</td>
               </tr>
               <tr>
                 <th scope="row"><code>BIND_NOTIFICATION_LISTENER_SERVICE</code></th>
@@ -1029,7 +1018,7 @@
           <li><strong>Gestures</strong> — what swipe up, swipe down, double-tap, long-press, swipe left/right and pinch do.</li>
           <li><strong>App visibility per profile vs Vault Hidden Apps</strong> — pinned apps and per-profile drawer-hidden apps (<code>drawer_hidden_&lt;profile&gt;</code>) remain layout settings in DataStore. Apps you conceal behind a PIN live in <strong>Vault Hidden Apps</strong> inside the encrypted Vault index, mirrored to a Keystore-encrypted boot filter (<code>no_backup/vault/conceal.bin</code>) so they stay hidden from the drawer, search and suggestions even before you unlock the Vault (<a href="#vault">section 6</a>).</li>
           <li><strong>Context engine</strong> — per-profile schedules, which profiles send you a notification when they take effect, which profiles should set Do Not Disturb, per-profile wallpaper and theme, and whether Focus Protection is on for a profile with which apps restricted.</li>
-          <li><strong>Focus bookkeeping and accessibility consent</strong> — the length you chose for an emergency unlock, a transient deadline recording when that unlock expires, and whether you agreed to or withdrew the in-app Focus accessibility disclosure (<code>focus_access_consent_*</code>). Both the emergency deadline and accessibility consent state are device-local and deliberately stripped from manual backup files.</li>
+          <li><strong>Focus Protection state</strong> — per-mode session settings (length and reminder intervals), your custom modes (name, length, schedule and the apps you plan around), the running session (start time, pauses and planned length), schedule markers, the reminders and usage-summary opt-ins, and the emergency-unlock length. The running session, history and permission-dependent opt-ins are device-local and deliberately stripped from manual backup files; mode settings and custom modes are carried in the app's own backup.</li>
           <li><strong>Wallpaper Studio</strong> — your favourites and the active wallpaper id, with references to your own imported photos kept out of backup files.</li>
         </ul>
         <p>
@@ -1391,119 +1380,117 @@
       </section>
 
       <section id="focus" aria-labelledby="focus-h">
-        <h2 id="focus-h"><span class="num">Section 7</span>Focus Protection and the optional Accessibility Service</h2>
+        <h2 id="focus-h"><span class="num">Section 7</span>Focus Protection: sessions, schedules and launcher-level pauses</h2>
         <p>
-          Focus Protection restricts apps you have told LumaOS Pro to restrict, during
-          Work or Study sessions. It has two layers, and only the second one touches a
-          sensitive Android capability.
+          Focus Protection is a set of on-device session timers, schedules and
+          progress records for <strong>Study</strong>, <strong>Work</strong>,
+          <strong>Sleep</strong> and up to four <strong>Custom</strong> modes. It
+          stores what it needs on your phone and needs no account. <strong>LumaOS
+          Pro does not use an accessibility service</strong>, does not observe,
+          detect or block other apps, and does not monitor which app is in the
+          foreground. It never intercepts a launch made outside LumaOS Pro.
         </p>
-        <h3>Layer 1 — launcher interception, no permission required</h3>
-        <p>
-          Every launch route inside LumaOS Pro — home icons, drawer rows, search
-          results, folders, smart folders, shortcuts, gestures and voice commands — is
-          checked against your restriction list before Android is asked to start
-          anything. This needs no permission and no special access of any kind, and it
-          always runs while a focus session is active. It is why "not granted" is a
-          supported state for the next layer rather than a broken one.
-        </p>
-        <h3>Layer 2 — "Stronger blocking", dual-gated by in-app consent and Android Settings</h3>
-        <p>
-          Launches LumaOS Pro did not make — a tap on a notification, a swipe through
-          Recents, another app opening a link in a restricted app — are invisible to
-          layer 1. Layer 2 covers them with an Android <em>accessibility service</em>
-          named "LumaOS Focus Protection" (<code>FocusAccessibilityService</code>). It
-          is declared in the app but <strong>off</strong>, and requires
-          <strong>two independent switches</strong> before it will act:
-        </p>
-        <ol>
-          <li><strong>Prominent in-app disclosure and consent</strong>
-            (<code>FocusAccessDisclosureActivity</code>, also reachable any time at
-            <em>Settings → Privacy → Accessibility access</em>), which explains in plain
-            language what the service reads and refuses to open Android Settings unless
-            you tap <em>Agree and open Android settings</em>. Your decision and the
-            disclosure version are stored locally in DataStore and stripped from backup
-            files.</li>
-          <li><strong>Android's own Accessibility toggle</strong> in system Settings,
-            which only you can turn on. If someone enables the system toggle without
-            accepting the current in-app disclosure, <code>FocusAccessibilityService</code>
-            checks <code>FocusAccessConsent</code> and immediately returns without
-            acting; conversely, tapping <em>Withdraw consent</em> in LumaOS Pro stops
-            Layer&nbsp;2 at once even before you visit Android Settings.</li>
-        </ol>
-        <p>
-          Accessibility access is a serious grant and we will not describe it as
-          harmless. In general, an accessibility service can observe window content and
-          input across the whole device. What makes this one narrow is the
-          <em>configuration it is registered with</em>:
-        </p>
+        <h3>Modes and sessions</h3>
         <ul>
-          <li>It subscribes to exactly one event type,
-            <code>typeWindowStateChanged</code>. It does not request window-content
-            events, view- or touch-exploration, or gesture feedback.</li>
-          <li><strong><code>canRetrieveWindowContent</code> is set to
-            <code>false</code></strong> in the service configuration, so the service
-            cannot request the text or structure of what is on screen even if it wanted
-            to.</li>
-          <li>The only field the code reads from any event is
-            <code>event.packageName</code> — the name of the app that just came to the
-            foreground. Node trees are never traversed. Nothing resembling screen text,
-            a password field, a keystroke, or anything inside another app is reachable
-            through this path.</li>
-          <li>The event is used to answer one question — "is this package on the
-            restriction list for the session that is currently active?" — and the answer
-            is recomputed from your settings at each event. Nothing is cached,
-            persisted, written to diagnostics or passed to any network code (LumaOS
-            Pro's <code>INTERNET</code> permission is called exclusively by
-            <code>WeatherRefreshJob</code> for the optional Weather widget).</li>
+          <li><strong>Built-in modes.</strong> <strong>Study</strong> (default
+            50&nbsp;minutes, optional break reminders), <strong>Work</strong>
+            (default 90&nbsp;minutes, optional check-in reminders) and
+            <strong>Sleep</strong> (which follows the Sleep context schedule and
+            can remind you before bedtime). Each has a configurable length,
+            optional reminders and a schedule; the built-in modes reuse the
+            existing context schedules, and a mode with "start a session on
+            schedule" begins a tracked session when its window opens, planned to
+            the window's end.</li>
+          <li><strong>Custom modes</strong> (up to four): a name, a session
+            length, an optional weekly schedule, optional reminders, and a list
+            of apps you plan around. Custom modes track time only — they never
+            switch the launcher context and never pause app launches.</li>
+          <li><strong>Session lifecycle.</strong> A session can be started,
+            paused, resumed, ended early or completed. Focused time excludes
+            pauses. Progress, a day streak and a history of the latest
+            <strong>60</strong> finished sessions (mode, start and end time,
+            focused time, completed or ended early) are kept on the device.</li>
+          <li><strong>Timing is timestamp-based.</strong> State lives in the
+            existing <code>LumaPrefs</code> DataStore, and elapsed and remaining
+            time are derived from saved wall-clock timestamps, so sessions
+            survive process death and reboot without a foreground service or any
+            background monitoring.</li>
         </ul>
+        <h3>Scheduling</h3>
         <p>
-          When it does intervene, LumaOS Pro triggers Android's global Home action and
-          shows its pause screen (<code>FocusRestrictionActivity</code>, which resolves
-          the restricted app's display label locally from <code>PackageManager</code>
-          solely to render that screen). A guard limits this to one intervention per app
-          per two seconds, so a blocked app can never stack screens. Android's system
-          apps, the dialer and telecom stack, Settings, the package installer and the
-          permission controller are always exempt, so you can always receive a call and
-          always uninstall an app.
+          One <strong>inexact</strong> <code>AlarmManager</code> alarm computes the
+          next moment that needs attention (a session end, a reminder, a bedtime
+          reminder or a schedule start) from pure planner logic and is re-armed
+          after each evaluation. No exact-alarm permission is declared and no
+          foreground service is used. Boot, time and time-zone changes re-arm it
+          through the existing <code>ContextBootReceiver</code>. Under Doze a
+          notice can arrive late; a session completed late is still recorded at
+          its planned end. Persisted markers make a duplicate or late alarm
+          harmless.
         </p>
-        <h3>What it cannot do, and what happens when you revoke it</h3>
+        <h3>Launcher-level launch pause (Work and Study)</h3>
+        <p>
+          In Work and Study you can choose apps that show a pause screen instead
+          of opening when they are launched <strong>from LumaOS Pro</strong> — a
+          tap on the home screen, dock, drawer, search, a folder, a shortcut or a
+          widget. The screen shows the app's label (resolved locally from
+          <code>PackageManager</code>) and an <strong>emergency unlock</strong>
+          for a length you choose (1, 5, 15 or 30&nbsp;minutes; 5 by default),
+          recorded against the profile that granted it so an unlock cannot leak
+          from Work into Study. A set of protected system packages is always
+          exempt, so calls, Settings, uninstalling and the permission controller
+          are never paused.
+        </p>
+        <p>
+          <strong>Apps opened any other way — from a notification, Recents,
+          another app or a different launcher — are not observed and are not
+          affected.</strong> This pause is launcher-level: it needs no special
+          access, releases the moment the session ends or the context changes,
+          and LumaOS Pro makes no claim to control other apps or the device.
+        </p>
+        <h3>Optional reminders</h3>
+        <p>
+          If you turn reminders on, LumaOS Pro posts its own notifications: an
+          ongoing timer while a session runs, interval reminders, a bedtime
+          reminder and a completion notice. The notification permission is
+          requested only when you turn reminders on; refusing it, or revoking it
+          later, switches reminders off and removes posted notices, while
+          sessions keep running and being recorded.
+        </p>
+        <h3>Optional usage summary</h3>
+        <p>
+          If you turn it on and grant Android's <strong>Usage Access</strong> in
+          system settings, Focus Protection reads Android's usage history for the
+          apps a mode plans around to show how long they were in the foreground
+          today. The read is <strong>user-initiated and on demand</strong>: it
+          happens only while the Focus Protection screen is open, is
+          <strong>processed locally</strong>, is never stored, never uploaded, and
+          is <strong>not used for background monitoring or to block
+          anything</strong>. LumaOS Pro explains the grant in the app before
+          opening Android Settings, and you can turn the summary off in the app
+          or revoke Usage Access at any time.
+        </p>
+        <h3>What is stored, and what is never touched</h3>
         <ul>
-          <li>It is <strong>package-level</strong> enforcement. It cannot see inside an
-            app, so it cannot block a tab, a feed, Reels or Shorts, and it makes no
-            claim to.</li>
-          <li>Split screen and free-form windows are only partly covered: the focused
-            window's app is observed, while an already-visible restricted app in the
-            unfocused pane is not pushed away. If LumaOS Pro is not your default
-            launcher, Android's background-start rules can refuse the restriction
-            screen; you are still bounced out of the app, and the reason is shown in
-            Settings.</li>
-          <li>Android, a battery saver or an aggressive OEM task manager can stop the
-            service. There is no API for an app to rebind its own accessibility
-            service, so LumaOS Pro does not re-prompt or attempt to re-enable it
-            silently. Events simply stop, and layer 1 keeps blocking launches made
-            inside the launcher.</li>
-          <li><strong>Revoking either in-app consent or the system grant is a supported
-            steady state.</strong> Status is re-checked whenever Settings is opened; the
-            row reflects the real state; nothing else changes, no data needs clearing,
-            and no state can be stranded.</li>
-          <li>Both surfaces offer an <strong>emergency unlock</strong> for a length you
-            configure (1–60 minutes, 5 by default). The unlock records which profile
-            granted it and a wall-clock deadline, so it cannot leak from Work into
-            Study and cannot outlive its deadline.</li>
+          <li><strong>Stored on this device only:</strong> your mode settings
+            (session length, reminder intervals, whether a schedule starts a
+            session), your custom modes (name, length, schedule and the apps you
+            chose to plan around), the running session's start time, pauses and
+            planned length, schedule markers, the two opt-in switches, and up to
+            60 finished-session records. None of this is uploaded or shared. You
+            can clear the history in <em>Settings → Advanced → Focus
+            Protection</em>; mode settings and custom modes are part of LumaOS
+            Pro's own backup file, while the running session and the history are
+            not.</li>
+          <li><strong>Never accessed for Focus Protection:</strong> screen
+            content, text you type, messages, notification content, and which app
+            is currently in the foreground.</li>
+          <li><strong>No accessibility service.</strong> Earlier versions offered
+            an optional accessibility-based feature. It has been removed, and on
+            upgrade LumaOS Pro deletes the consent record that feature stored.
+            The redesign is documented in the repository at
+            <code>docs/FOCUS_PROTECTION.md</code>.</li>
         </ul>
-        <div class="note" role="note">
-          <span class="note-title">Why not other mechanisms</span>
-          <p>
-            Focus Protection never polls Usage Access (<code>PACKAGE_USAGE_STATS</code>
-            is used only by the optional Screen Time widget and one-time initial grid
-            seeding, never for background app-blocking loops), and LumaOS Pro does not
-            use Android's device-owner mechanisms (lock task, app suspension) at all —
-            those require managed-device provisioning a normal Play launcher cannot
-            assume. The honest summary: LumaOS Pro helps you stay out of apps you asked
-            it to keep you out of, on your own device, and cannot override Android for
-            you.
-          </p>
-        </div>
         <p><a class="back" href="#contents">↑ Back to contents</a></p>
       </section>
 
@@ -1787,9 +1774,9 @@
             <tbody>
               <tr>
                 <th scope="row"><code>files/datastore/</code></th>
-                <td>Settings, themes, optical colour seeds, layouts, gestures, schedules, restriction lists, device-local Focus accessibility consent</td>
+                <td>Settings, themes, optical colour seeds, layouts, gestures, schedules, launch-pause restriction lists and Focus Protection mode settings</td>
                 <td>Until you change them</td>
-                <td>Change them in Settings; withdraw accessibility consent in <em>Settings → Privacy</em>; or Android <em>Storage → Clear data</em>; or uninstall</td>
+                <td>Change them in Settings; or Android <em>Storage → Clear data</em>; or uninstall</td>
               </tr>
               <tr>
                 <th scope="row"><code>shared_prefs/</code></th>
@@ -1878,7 +1865,7 @@
               </tr>
               <tr>
                 <th scope="row">LumaOS Pro's own settings backup file</th>
-                <td>A JSON file you export yourself from Settings, containing whitelisted settings, themes, gestures, context schedules, per-profile drawer visibility (plus legacy pre-Vault hidden-app keys for upgrade restores) and home layouts for every profile. Widget IDs, built-in widget coordinates, Focus accessibility consent, emergency-unlock deadlines, photo wallpaper references, optical wallpaper caches, launch history, diagnostics and everything in LumaOS Vault (including Vault Hidden Apps) are stripped, and restore refuses any key LumaOS Pro does not recognise with the expected type.</td>
+                <td>A JSON file you export yourself from Settings, containing whitelisted settings, themes, gestures, context schedules, per-profile drawer visibility (plus legacy pre-Vault hidden-app keys for upgrade restores) and home layouts for every profile. Widget IDs, built-in widget coordinates, emergency-unlock deadlines, the Focus Protection running session and session history, photo wallpaper references, optical wallpaper caches, launch history, diagnostics and everything in LumaOS Vault (including Vault Hidden Apps) are stripped, and restore refuses any key LumaOS Pro does not recognise with the expected type.</td>
                 <td>Always explicit — nothing writes this file on its own</td>
               </tr>
             </tbody>
@@ -1959,7 +1946,7 @@
               </tr>
               <tr>
                 <th scope="row">Android itself</th>
-                <td>Launch requests, wallpaper bitmaps, media-session queries, calendar and usage-stats queries (if granted), Quick Controls state changes, the notification binding, the accessibility binding, home-role requests</td>
+                <td>Launch requests, wallpaper bitmaps, media-session queries, calendar and usage-stats queries (if granted), Quick Controls state changes, the notification binding, home-role requests</td>
                 <td>Whenever the corresponding launcher surface or widget runs</td>
               </tr>
               <tr>
@@ -2024,21 +2011,18 @@
             hosts can configure LumaOS Pro widgets, and verifies at startup that the
             supplied widget ID belongs to a LumaOS Pro provider whose declared
             configuration activity is <code>WidgetSettingsActivity</code> before
-            showing any UI. Settings, Onboarding, Wallpaper Studio, Music Access,
-            Focus Disclosure and Focus Restriction screens are all
-            <code>exported="false"</code>.</li>
+            showing any UI. Settings, Onboarding, Wallpaper Studio and Music Access
+            screens are all <code>exported="false"</code>.</li>
           <li><strong>Every Vault screen is not exported.</strong> All ten Vault
             activities — including <code>VaultHiddenAppsActivity</code> — are
             <code>exported="false"</code> with no intent filter and no share target, so
             no external app can launch a Vault screen, drive its camera or recorder,
             or push files into it; importing happens from inside the Vault through
             Android's document picker.</li>
-          <li><strong>System-bound services and jobs.</strong>
-            <code>FocusAccessibilityService</code> and
-            <code>MusicNotificationListener</code> are protected by
-            <code>BIND_ACCESSIBILITY_SERVICE</code> and
+            <li><strong>System-bound services and jobs.</strong>
+            <code>MusicNotificationListener</code> is protected by
             <code>BIND_NOTIFICATION_LISTENER_SERVICE</code> so only Android can bind
-            them. <code>WeatherRefreshJob</code> is both <code>exported="false"</code>
+            it. <code>WeatherRefreshJob</code> is both <code>exported="false"</code>
             and gated by <code>BIND_JOB_SERVICE</code>.</li>
           <li><strong>Widget and schedule receivers.</strong>
             <code>MusicWidgetProvider</code> and <code>BatteryWidgetProvider</code>
@@ -2120,8 +2104,8 @@
             installed apps and shortcuts, launcher layouts and themes, local launch
             history, local performance diagnostics, optional Calendar next-event
             reads, optional Screen Time usage intervals, optional Notification Shade
-            cards and media sessions, optional Focus Protection foreground package
-            checks, imported wallpapers, and AES-256-GCM encrypted Vault content and
+            cards and media sessions, optional Focus Protection usage
+            summaries, imported wallpapers, and AES-256-GCM encrypted Vault content and
             Vault Hidden Apps.</li>
           <li><strong>Shared for advertising or analytics:</strong> none.</li>
         </ul>
@@ -2145,9 +2129,10 @@
             (<a href="#vault">section 6</a>).</li>
           <li><strong>Least privilege and hardened boundaries.</strong> Runtime and
             Special App Access grants stay off until requested by the feature that
-            needs them; Focus Protection Layer&nbsp;2 is dual-gated by an explicit
-            in-app consent screen; the only network client uses HTTPS with redirects
-            disabled and a strict 8&nbsp;KiB response cap; <code>WidgetSettingsActivity</code>
+            needs them; Focus Protection's optional reminders and usage summary
+            stay off until you turn them on, and it runs no accessibility service;
+            the only network client uses HTTPS with redirects disabled and a
+            strict 8&nbsp;KiB response cap; <code>WidgetSettingsActivity</code>
             verifies provider ownership before rendering; all Vault and internal
             activities are unexported; screenshots are blocked on every Vault screen
             via <code>FLAG_SECURE</code>; and notification content lives in memory
@@ -2240,9 +2225,9 @@
                 <td>The Calendar widget shows its permission prompt instead of upcoming events; nothing was stored on disk to clean.</td>
               </tr>
               <tr>
-                <th scope="row">Revoke Usage Access (Screen Time widget)</th>
+                <th scope="row">Revoke Usage Access (Screen Time widget, Focus Protection usage summary)</th>
                 <td>Android <em>Settings → Apps → Special app access → Usage access</em></td>
-                <td>The Screen Time widget stops reading screen-on intervals and shows its setup state; launcher suggestions continue using local <code>lumaos_launches.db</code> only.</td>
+                <td>The Screen Time widget stops reading screen-on intervals and the optional Focus Protection usage summary stops reading too, each showing its setup state; launcher suggestions continue using local <code>lumaos_launches.db</code> only.</td>
               </tr>
               <tr>
                 <th scope="row">Revoke notification access</th>
@@ -2250,9 +2235,9 @@
                 <td>The in-memory notification list is cleared immediately; the shade, Quick Controls media card and Music widget show their not-granted state.</td>
               </tr>
               <tr>
-                <th scope="row">Withdraw or revoke Focus Protection accessibility</th>
-                <td>LumaOS Pro <em>Settings → Privacy → Accessibility access → Withdraw consent</em>, and/or Android <em>Settings → Accessibility → LumaOS Focus Protection</em></td>
-                <td>Foreground observation stops at once under either switch. Launcher-side Layer&nbsp;1 blocking keeps working.</td>
+                <th scope="row">Stop Focus Protection and clear its history</th>
+                <td>LumaOS Pro <em>Settings → Advanced → Focus Protection</em></td>
+                <td>Sessions stop and the launch pause ends for the active Work/Study context; reminders and the usage summary follow their own switches. Clearing history deletes recorded sessions (mode settings, schedules and a running session are kept).</td>
               </tr>
               <tr>
                 <th scope="row">Revoke Modify system settings (Quick Controls)</th>
@@ -2323,7 +2308,7 @@
           <li>A launcher does not restrict what a device can be used for. A child's
             actual limits come from Android's Family Link or a parental-control app.
             LumaOS Pro's Focus Protection is a self-management aid for the account that
-            sets it up — a determined teenager can withdraw consent or undo it in
+            sets it up — a determined teenager can turn it off in LumaOS Pro or change the active context in
             Android settings unless a parent has Android's own controls in place. It
             must not be relied on as parental control.</li>
           <li>If a child's device has a work or school profile, LumaOS Pro enumerates
@@ -2401,16 +2386,20 @@
           This page is the current, authoritative version of the LumaOS Pro privacy
           policy. It is updated whenever the app's data practices change, and the
           effective date at the top of the page is the date from which the current text
-          applies. This version takes effect on <strong>27 November 2026</strong> for
-          <strong>LumaOS Pro 1.7.0</strong> and replaces the policy dated 14 November
-          2026 (version 1.5.0).
+          applies. This version takes effect on <strong>29 November 2026</strong> for
+          <strong>LumaOS Pro 1.7.0</strong> and replaces the policy dated 27 November
+          2026.
         </p>
         <h3>What changed in version 1.7.0 (27 November 2026)</h3>
         <ul>
           <li><strong>Built-in widgets and scoped network access:</strong> added disclosures for the eight built-in widgets, including the optional Weather widget (manual decimal coordinates sent over HTTPS to <code>api.open-meteo.com</code> via <code>INTERNET</code> / <code>ACCESS_NETWORK_STATE</code>, with zero GPS permissions), the optional Calendar widget (<code>READ_CALENDAR</code>, 7-day next-event preview in memory) and the optional Screen Time widget (<code>PACKAGE_USAGE_STATS</code> Usage Access).</li>
           <li><strong>Quick Controls and permission inventory:</strong> added the complete merged-manifest permission reference (<a href="#installed-apps">section 3</a>) and Quick Controls disclosures for <code>WRITE_SETTINGS</code>, <code>MODIFY_AUDIO_SETTINGS</code>, Wi-Fi/Bluetooth/NFC state checks, boolean Location-switch status, and the Quick Controls Now Playing media card.</li>
-          <li><strong>Focus Protection dual-gate consent:</strong> documented the prominent in-app disclosure (<code>FocusAccessDisclosureActivity</code>) and <em>Withdraw consent</em> switch that gate <code>FocusAccessibilityService</code> alongside Android's Accessibility toggle (<a href="#focus">section 7</a>).</li>
           <li><strong>Vault Hidden Apps, staging and backup details:</strong> documented the Keystore-encrypted <code>conceal.bin</code> boot filter for Vault Hidden Apps, both short-lived <code>no_backup/vault/staging/</code> files (<code>.m4a</code> voice recording and <code>.pdf</code> viewer rendering), <code>meta.bin.bak</code> scrubbing on item deletion, the optional <em>Lock on leave</em> toggle, and <code>shared_prefs/builtin_widgets.xml</code> eligibility in Android backup (with <code>widget_weather_cache.xml</code> excluded).</li>
+        </ul>
+
+        <h3>What changed on 29 November 2026</h3>
+        <ul>
+          <li><strong>Focus Protection rebuilt without an accessibility service:</strong> removed Focus Protection's optional accessibility service and its system binding, the in-app accessibility disclosure and consent record, and the service-only enforcement path, and rebuilt Focus Protection as on-device sessions — Study, Work, Sleep and up to four Custom modes — with scheduling, pause/resume, progress and history, plus the launcher-level launch pause. LumaOS Pro now states plainly that it does not monitor foreground apps or block launches outside LumaOS Pro, and the optional Usage Access summary is read on demand, processed locally, never stored and never used for enforcement. The stored accessibility consent record is deleted on upgrade. <a href="#focus">Section 7</a>.</li>
         </ul>
         <p>
           A material change — a new permission, a new third-party hand-off, or any change
@@ -2425,7 +2414,7 @@
         <ul>
           <li><strong>Does LumaOS Pro send data to the developer?</strong> Never. The only network request in the entire app is an optional HTTPS weather lookup to Open-Meteo if you configure a Weather widget with manual coordinates. <a href="#information">Section 2</a> and <a href="#network">section 15</a>.</li>
           <li><strong>Is my Vault really private?</strong> Encrypted with AES-256-GCM under keys that never leave the device and stored in <code>no_backup/vault/</code> where Android never backs up — with every practical limit stated plainly in <a href="#vault">section 6</a>.</li>
-          <li><strong>Why does a launcher offer accessibility, calendar or usage access?</strong> None is required; Focus Protection Layer&nbsp;2, the Calendar widget and the Screen Time widget each stay off until you explicitly enable them. <a href="#focus">Sections 7</a> and <a href="#music">9</a>.</li>
+          <li><strong>Why does a launcher offer calendar or usage access?</strong> None is required; the optional Calendar widget, the Screen Time widget and the optional Focus Protection usage summary each stay off until you explicitly enable them. <a href="#focus">Sections 7</a> and <a href="#music">9</a>.</li>
           <li><strong>Can I use LumaOS Pro without granting optional permissions or network use?</strong> Yes, completely. <a href="#choices">Section 17</a>.</li>
           <li><strong>Who do I contact?</strong> The developer contact on the Google Play listing. <a href="#who-we-are">Section 1</a>.</li>
         </ul>
@@ -2436,7 +2425,7 @@
 
   <footer class="site-footer">
     <p>
-      <strong>LumaOS Pro</strong> · Privacy Policy · Effective 27 November 2026 ·
+      <strong>LumaOS Pro</strong> · Privacy Policy · Effective 29 November 2026 ·
       Applies to version 1.7.0 and later builds of the Android app
       <code>com.lumaos.pro.launcher</code>.
     </p>
